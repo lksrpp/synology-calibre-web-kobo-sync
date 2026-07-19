@@ -184,6 +184,8 @@ We'll modify the reverse proxy configuration to include the necessary buffer set
    - Check if the correct ports are exposed
    - Ensure your firewall allows the connection
 
-4. **Extra gotcha if you're stuck on Kobo Sync + HTTPS + Synology's built-in Reverse Proxy**
-   Even after setting the per-service TLS profile to Intermediate/Old Backward Compatibility (Control Panel → Security → Advanced → Custom Settings, per-rule), sync can still silently fail. Turns out DSM has a separate System Default TLS profile that isn't overridden by the per-service one. If it's still on "Modern Compatibility" (TLS 1.3 only), Kobo's old TLS stack gets dropped before the request even reaches your reverse proxy rule, no error anywhere.
-   Fix: set the System Default entry (not just your individual rule) to Intermediate Compatibility. Fixed it instantly for me after weeks of chasing certs/nginx buffers/DNS red herrings.
+4. **TLS/SSL Profile Level Mismatch (System Default vs. Per-Service)**
+   - Check Control Panel > Security > Advanced > TLS/SSL Profile Level
+   - Since the reverse proxy rule from Step 3 is added via config file rather than the GUI, it doesn't appear in the per-service custom TLS settings list — it silently falls back to the System Default profile
+   - If System Default is set to "Modern Compatibility" (TLS 1.3 only), Kobo's older TLS client gets rejected before the request ever reaches nginx, with no error in Calibre-Web logs
+   - Fix: set System Default to "Intermediate Compatibility" (Synology's recommended setting)
